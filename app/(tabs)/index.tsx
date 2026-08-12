@@ -611,19 +611,16 @@ export default function App() {
             {selectedCheckpoint?.latitude && selectedCheckpoint?.longitude ? (
               <View>
                 {Platform.OS === 'web' ? (
-                  <View
-                    style={{
-                      height: 160,
-                      backgroundColor: '#E2E8F0',
-                      borderRadius: 8,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      marginVertical: 8,
-                    }}
-                  >
-                    <Text style={{ color: '#475569', fontWeight: '600' }}>
-                      📍 Map preview available in mobile app
-                    </Text>
+                  <View style={{ height: 180, borderRadius: 8, overflow: 'hidden', marginVertical: 8 }}>
+                    <iframe
+                      title="Checkpoint Map Preview"
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      loading="lazy"
+                      allowFullScreen
+                      src={`https://maps.google.com/maps?q=${selectedCheckpoint.latitude},${selectedCheckpoint.longitude}&z=15&output=embed`}
+                    />
                   </View>
                 ) : (
                   <MapView
@@ -750,7 +747,7 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#1E293B',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justify: 'space-between',
     alignItems: 'center',
   },
   headerTitle: { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
