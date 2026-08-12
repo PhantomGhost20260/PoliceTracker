@@ -257,28 +257,26 @@ export default function App() {
     }
   };
 
-  // Delete Handler
-  const handleDeleteCheckpoint = (checkpointId, areaName) => {
-    Alert.alert(
-      'Delete Checkpoint',
-      `Are you sure you want to remove the checkpoint at "${areaName}"?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteDoc(doc(db, 'checkpoints', checkpointId));
-              setMenuVisible(false);
-              Alert.alert('Removed', 'Checkpoint deleted successfully.');
-            } catch (err) {
-              Alert.alert('Error', err.message);
-            }
-          },
-        },
-      ]
-    );
+  // Direct Delete Handler (Works on all Browsers, Mobile Web & Native)
+  const handleDeleteCheckpoint = async (checkpointId, areaName) => {
+    if (!checkpointId) return;
+
+    try {
+      // 1. Immediately hide the popup modal
+      setMenuVisible(false);
+
+      // 2. Perform the deletion in Firestore
+      await deleteDoc(doc(db, 'checkpoints', checkpointId));
+
+      console.log(`Successfully deleted checkpoint: ${checkpointId}`);
+    } catch (err) {
+      console.error('Delete error:', err);
+      if (Platform.OS === 'web') {
+        alert(`Failed to delete: ${err.message}`);
+      } else {
+        Alert.alert('Error', err.message);
+      }
+    }
   };
 
   // Post Checkpoint Logic
