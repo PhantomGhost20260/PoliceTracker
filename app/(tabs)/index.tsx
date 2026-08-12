@@ -30,8 +30,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
 import { db } from '../../firebase';
+
+// 🌐 Dynamic import guard for react-native-maps on Web vs Native
+let MapView: any = View;
+let Marker: any = View;
+
+if (Platform.OS !== 'web') {
+  const Maps = require('react-native-maps');
+  MapView = Maps.default;
+  Marker = Maps.Marker;
+}
 
 // 🔔 Configure notification behavior while app is foregrounded
 Notifications.setNotificationHandler({
@@ -44,14 +53,14 @@ Notifications.setNotificationHandler({
 
 // Fast-upload Area Options
 const PRESET_AREAS = [
-  "📍 Use Current GPS Location",
-  "Main Campus Gate",
-  "Chavadimukku junc",
-  "Sreekaryam junc",
-  "Kulathoor road",
-  "Xylem/Netrasemi junc",
-  "Karyavattom",
-  "Near Post Office",
+  '📍 Use Current GPS Location',
+  'Main Campus Gate',
+  'Chavadimukku junc',
+  'Sreekaryam junc',
+  'Kulathoor road',
+  'Xylem/Netrasemi junc',
+  'Karyavattom',
+  'Near Post Office',
 ];
 
 export default function App() {
@@ -105,6 +114,7 @@ export default function App() {
   // Request Notification Permissions on Load
   useEffect(() => {
     async function requestPermissions() {
+      if (Platform.OS === 'web') return; // Skip push permissions on web
       const { status } = await Notifications.requestPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert(
@@ -118,6 +128,8 @@ export default function App() {
 
   // Trigger system notification alert
   const triggerNotification = async (area, time) => {
+    if (Platform.OS === 'web') return; // Skip notification trigger on web
+
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '🚨 Police Checking Alert!',
@@ -223,6 +235,7 @@ export default function App() {
     const url = Platform.select({
       ios: `maps:0,0?q=${label}@${lat},${lng}`,
       android: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+      default: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
     });
 
     Linking.openURL(url);
@@ -599,23 +612,40 @@ export default function App() {
             {/* Interactive Preview Map */}
             {selectedCheckpoint?.latitude && selectedCheckpoint?.longitude ? (
               <View>
-                <MapView
-                  style={styles.map}
-                  initialRegion={{
-                    latitude: selectedCheckpoint.latitude,
-                    longitude: selectedCheckpoint.longitude,
-                    latitudeDelta: 0.01,
-                    longitudeDelta: 0.01,
-                  }}
-                >
-                  <Marker
-                    coordinate={{
+                {Platform.OS === 'web' ? (
+                  <View
+                    style={{
+                      height: 160,
+                      backgroundColor: '#E2E8F0',
+                      borderRadius: 8,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      marginVertical: 8,
+                    }}
+                  >
+                    <Text style={{ color: '#475569', fontWeight: '600' }}>
+                      📍 Map preview available in mobile app
+                    </Text>
+                  </View>
+                ) : (
+                  <MapView
+                    style={styles.map}
+                    initialRegion={{
                       latitude: selectedCheckpoint.latitude,
                       longitude: selectedCheckpoint.longitude,
+                      latitudeDelta: 0.01,
+                      longitudeDelta: 0.01,
                     }}
-                    title={selectedCheckpoint.area || 'Police Checkpoint'}
-                  />
-                </MapView>
+                  >
+                    <Marker
+                      coordinate={{
+                        latitude: selectedCheckpoint.latitude,
+                        longitude: selectedCheckpoint.longitude,
+                      }}
+                      title={selectedCheckpoint.area || 'Police Checkpoint'}
+                    />
+                  </MapView>
+                )}
 
                 <TouchableOpacity
                   style={styles.googleMapsBtn}
